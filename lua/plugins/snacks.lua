@@ -1,3 +1,14 @@
+local cursor_layout = {
+    preset = "select",
+    layout = {
+        relative = "cursor",
+        row = 1,
+        width = 60,
+        height = 15,
+        border = "rounded",
+    },
+}
+
 return {
     "snacks.nvim",
     opts = {
@@ -23,6 +34,17 @@ return {
         picker = {
             hidden = true,
             ignored = true,
+            sources = {
+                lsp_declarations = { layout = cursor_layout },
+                lsp_definitions = { layout = cursor_layout },
+                lsp_implementations = { layout = cursor_layout },
+                lsp_incoming_calls = { layout = cursor_layout },
+                lsp_outgoing_calls = { layout = cursor_layout },
+                lsp_references = { layout = cursor_layout },
+                lsp_symbols = { layout = cursor_layout },
+                lsp_workspace_symbols = { layout = cursor_layout },
+                lsp_type_definitions = { layout = cursor_layout },
+            },
         },
     },
     keys = {

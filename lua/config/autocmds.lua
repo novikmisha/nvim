@@ -16,3 +16,16 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.api.nvim_create_user_command("LspInfo", "checkhealth vim.lsp", { desc = "Show LSP Info" })
+
+vim.api.nvim_create_autocmd("VimEnter", {
+    callback = function()
+        local root = LazyVim.root.get()
+        local dir = root ~= nil and root or vim.fn.getcwd()
+        local shada_dir = vim.fn.stdpath("state") .. "/shada"
+        local shada_file = shada_dir .. "/" .. vim.fn.sha256(dir) .. ".shada"
+        vim.o.shadafile = shada_file
+        if vim.fn.filereadable(shada_file) == 1 then
+            vim.cmd("rshada")
+        end
+    end,
+})

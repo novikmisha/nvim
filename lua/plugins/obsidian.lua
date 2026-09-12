@@ -19,10 +19,6 @@ return {
                     name = "personal",
                     path = "~/vaults/personal",
                 },
-                {
-                    name = "work",
-                    path = "~/vaults/work",
-                },
             },
             picker = {
                 name = "snacks.picker",
