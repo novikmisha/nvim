@@ -39,6 +39,10 @@ return {
             daily_notes = {
                 folder = "notes/dailies",
             },
+            templates = {
+                enabled = true,
+                folder = "templates",
+            },
             note_id_func = function(title)
                 return title:gsub(" ", "-"):gsub("\\[\\^A-Za-z0-9-\\]", ""):lower()
             end,
