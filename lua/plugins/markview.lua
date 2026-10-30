@@ -1,10 +1,25 @@
 return {
     "OXY2DEV/markview.nvim",
+    keys = {
+        { "<leader>me", "<cmd>Markview toggle<cr>", desc = "Toggle Markview" },
+        { "<leader>mh", "<cmd>Markview hybridToggle<cr>", desc = "Toggle Markview hybrid mode" },
+    },
     --lazy = false, -- Not recommended
     -- ft = "markdown" -- If you decide to lazy-load anyway
     dependencies = {
+        "3rd/diagram.nvim",
         "nvim-tree/nvim-web-devicons",
         "saghen/blink.cmp",
+        {
+            "gunasekar/markview-smart-tables.nvim",
+            -- PR #2: keep fitted table rows individually navigable.
+            commit = "b9af20a172aaf35fee90ac1e60182519f3b91ede",
+            opts = {
+                wrap_width = 0.9,
+                wrap_minwidth = 5,
+                per_line = true,
+            },
+        },
     },
     --event = "VeryLazy",
     config = function()
@@ -14,7 +29,13 @@ return {
 
             preview = {
                 enable = false,
-                --hybrid_modes = { "n" },
+                hybrid_modes = { "v", "V", "i" },
+            },
+
+            renderers = {
+                markdown_table = function(buffer, item)
+                    require("markview-smart-tables").render(buffer, item)
+                end,
             },
 
             markdown = {
