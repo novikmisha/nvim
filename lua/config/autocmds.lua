@@ -12,13 +12,20 @@ vim.api.nvim_create_autocmd("FileType", {
     pattern = { "markdown", "txt" },
     callback = function()
         vim.opt_local.spell = false
-        if vim.bo.filetype == "markdown" then
-            -- Smart tables' per-line renderer needs regular soft-wrap boundaries.
-            vim.opt_local.wrap = true
-            vim.opt_local.linebreak = false
-            vim.opt_local.breakindent = false
-            vim.opt_local.showbreak = ""
+    end,
+})
+
+vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+    callback = function(event)
+        if vim.bo[event.buf].filetype ~= "markdown" then
+            return
         end
+        -- Apply in the displaying window too. FileType can run while a note is hidden.
+        -- Smart tables need fixed wrap boundaries to keep each row scrollable.
+        vim.opt_local.wrap = true
+        vim.opt_local.linebreak = false
+        vim.opt_local.breakindent = false
+        vim.opt_local.showbreak = ""
     end,
 })
 
