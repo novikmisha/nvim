@@ -73,7 +73,7 @@ local function start(warm)
     return worker
 end
 
-local function request(item, done)
+local function request(item, target, done)
     local source = table.concat(item.text, "\n", 2, #item.text - 1)
     local color = Snacks.util.color
     local dark = vim.o.background == "dark"
@@ -88,7 +88,8 @@ local function request(item, done)
         ["--pele-muted"] = color("Comment"),
         ["--pele-accent"] = color("Function"),
     }
-    local key = vim.fn.sha256(source .. vim.json.encode(theme))
+    -- Each browser tab needs its own single-use URL.
+    local key = target == "browser" and tostring(vim.uv.hrtime()) or vim.fn.sha256(source .. vim.json.encode(theme))
     if cache[key] then
         return done(cache[key])
     end
@@ -101,12 +102,41 @@ local function request(item, done)
     end
     job.pending[key] = { done }
     reset_timeout(job)
-    local message = { key = key, source = source, theme = theme }
+    local message = { key = key, source = source, theme = theme, target = target }
     vim.fn.chansend(job.id, vim.json.encode(message) .. "\n")
 end
 
 local function is_diagram(item)
     return item.language == "mermaid" and item.range.end_delim and #item.text >= 3
+end
+
+local function open_browser()
+    local buf = api.nvim_get_current_buf()
+    local row = api.nvim_win_get_cursor(0)[1] - 1
+    local _, parsed = require("markview.parser").parse(buf, 0, -1, false)
+    local diagrams = {}
+    for _, item in ipairs(vim.tbl_get(parsed, "markdown", "markdown_code_block") or {}) do
+        local range = item.range
+        if is_diagram(item) then
+            if row >= range.row_start and row <= range.end_delim[1] then
+                diagrams = { item }
+                break
+            end
+            table.insert(diagrams, item)
+        end
+    end
+    if #diagrams ~= 1 then
+        return vim.notify(#diagrams == 0 and "No Mermaid diagram found" or "Place the cursor inside a Mermaid diagram")
+    end
+    request(diagrams[1], "browser", function(result)
+        if result.error then
+            return vim.notify(result.error, vim.log.levels.WARN)
+        end
+        local _, err = vim.ui.open(result.url)
+        if err then
+            vim.notify(err, vim.log.levels.WARN)
+        end
+    end)
 end
 
 -- Use Snacks for layout, bypassing its file-based converter.
@@ -163,6 +193,7 @@ local function on(events, callback, pattern)
 end
 
 on("FileType", function(event)
+    vim.keymap.set("n", "<leader>mo", open_browser, { buffer = event.buf, desc = "Open Mermaid in browser" })
     -- Let Markview own Mermaid fences. Keep Snacks' math and image handling.
     local query = vim.treesitter.query.get("markdown", "images")
     for id, pattern in pairs(query and query.info.patterns or {}) do
@@ -227,7 +258,7 @@ return function(buf, item)
         if not terminal.env().placeholders then
             return vim.notify_once("Pele needs inline terminal graphics", vim.log.levels.WARN)
         end
-        request(item, function(png)
+        request(item, "inline", function(png)
             if previews[buf] ~= blocks then
                 return
             end

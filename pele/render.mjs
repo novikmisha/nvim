@@ -37,7 +37,7 @@ function resolveColors(svg, theme) {
     return svg;
 }
 
-async function draw({ source, theme }) {
+async function draw({ source, theme, target }) {
     let raster, png;
     try {
         const { svg, width, height } = render(source, {
@@ -46,6 +46,10 @@ async function draw({ source, theme }) {
         });
         const diagram = resolveColors(svg, theme);
         const background = theme["--pele-bg"];
+        if (target === "browser") {
+            const { preview } = await import("./browser.mjs");
+            return { url: await preview(diagram, width, height, background) };
+        }
         raster = new Resvg(diagram, {
             font, background,
             fitTo: { mode: "zoom", value: Math.min(2, 2400 / width, 2400 / height) },
