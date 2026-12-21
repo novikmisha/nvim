@@ -21,6 +21,7 @@ return {
 
             renderers = {
                 markdown_code_block = require("config.pele"),
+                markdown_table = require("config.markview_tables"),
             },
 
             markdown = {
