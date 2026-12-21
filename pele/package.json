@@ -1,0 +1,8 @@
+{
+  "name": "nvim-pele",
+  "private": true,
+  "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "pele": "1.13.0"
+  }
+}

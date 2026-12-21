@@ -19,6 +19,10 @@ return {
                 hybrid_modes = { "v", "V", "i" },
             },
 
+            renderers = {
+                markdown_code_block = require("config.pele"),
+            },
+
             markdown = {
                 headings = {
                     enable = true,
